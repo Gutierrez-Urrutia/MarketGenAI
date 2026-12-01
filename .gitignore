@@ -61,6 +61,8 @@ serviceAccountKey.json
 firebase-key.json
 backend/service-account.json
 backend/firebase-key.json
+# Backups de Firestore (contienen hashes de contraseña y tokens)
+backend/backups/
 */service-account.json
 
 # =============================================================================
