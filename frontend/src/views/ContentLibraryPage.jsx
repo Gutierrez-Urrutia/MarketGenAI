@@ -28,6 +28,7 @@ import { proposalDocumentToHtml } from "@/features/proposals/proposalHtml";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/hooks/useI18n";
 import { ProposalTemplateFields, pickerStateFromProposal, useProposalTemplatePicker } from "@/features/proposals/ProposalTemplatePicker";
+import { CatalogServicePicker } from "@/features/proposals/CatalogServicePicker";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { losesCommercialTerms } from "@/utils/proposalSections";
 import { useLanguage } from "@/context/LanguageContext";
@@ -824,6 +825,20 @@ export function ContentLibraryPage({ navigationState = {}, onNavigate = () => {}
   };
   const updatePricingRow = (id, field, value) => setPricingRows((current) => current.map((row) => row.id === id ? { ...row, [field]: value } : row));
   const addPricingRow = () => setPricingRows((current) => [...current, { id: Date.now(), service: "", description: "", quantity: 1, unitPrice: 0 }]);
+  // RF-VTA-02: copia del servicio del catálogo; después de agregarla, la fila es independiente del catálogo.
+  const addCatalogRow = (service) => setPricingRows((current) => [...current, {
+    id: `${Date.now()}-${service.id}`,
+    serviceId: service.id,
+    service: service.name,
+    description: service.description || "",
+    unit: service.unit,
+    quantity: 1,
+    unitPrice: service.price,
+    currency: service.currency,
+    conditions: service.conditions || "",
+  }]);
+  // Esta pantalla muestra los importes en USD: sin una fila de catálogo con otra moneda, solo se ofrecen servicios en USD.
+  const catalogCurrency = pricingRows.find((row) => row.currency)?.currency || "USD";
   const removePricingRow = (id) => setPricingRows((current) => current.filter((row) => row.id !== id));
   const openProposalHtmlEditor = (proposal) => {
     editorSessionRef.current += 1;
@@ -2616,6 +2631,7 @@ const filtered = allItems.filter((item) => {
 
         {createType === "Proposal" && wizardStep === 2 && (
           <div className="space-y-1.5">
+            <CatalogServicePicker currency={catalogCurrency} onPick={addCatalogRow} />
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="min-w-full text-xs">
                 <thead className="bg-gray-50 text-gray-500">
